@@ -512,8 +512,10 @@ broker, then disconnect with nothing else required.
 
 The two functions provided are `single()` and `multiple()`.
 
-Both functions include support for MQTT v5.0, but do not currently let you
-set any properties on connection or when sending messages.
+Both functions support MQTT v5.0 publish properties. Pass them using the
+`properties` keyword of `single()` or the optional `properties` key in each
+message dictionary passed to `multiple()`. Connection properties are not
+supported.
 
 Single
 ``````

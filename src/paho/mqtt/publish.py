@@ -63,6 +63,7 @@ if TYPE_CHECKING:
         payload: NotRequired[paho.PayloadType]
         qos: NotRequired[int]
         retain: NotRequired[bool]
+        properties: NotRequired[Properties | None]
 
     MessageTuple = tuple[str, paho.PayloadType, int, bool]
 
@@ -129,12 +130,14 @@ def multiple(
            used for any missing arguments. The dict must be of the form:
 
            msg = {'topic':"<topic>", 'payload':"<payload>", 'qos':<qos>,
-           'retain':<retain>}
+           'retain':<retain>, 'properties':<properties>}
            topic must be present and may not be empty.
            If payload is "", None or not present then a zero length payload
            will be published.
            If qos is not present, the default of 0 is used.
            If retain is not present, the default of False is used.
+           The optional properties value is a PUBLISH Properties instance
+           for MQTT v5.0, and defaults to None.
 
            If a tuple, then it must be of the form:
            ("<topic>", "<payload>", qos, retain)
@@ -243,6 +246,8 @@ def single(
     protocol: MQTTProtocolVersion = paho.MQTTv311,
     transport: Literal["tcp", "websockets"] = "tcp",
     proxy_args: Any | None = None,
+    *,
+    properties: Properties | None = None,
 ) -> None:
     """Publish a single message to a broker, then disconnect cleanly.
 
@@ -298,9 +303,13 @@ def single(
           raw TCP. Set to "websockets" to use WebSockets as the transport.
 
     :param proxy_args: a dictionary that will be given to the client.
+
+    :param properties: (MQTT v5.0 only) PUBLISH properties to include with the message.
     """
 
     msg: MessageDict = {'topic':topic, 'payload':payload, 'qos':qos, 'retain':retain}
+    if properties is not None:
+        msg['properties'] = properties
 
     multiple([msg], hostname, port, client_id, keepalive, will, auth, tls,
              protocol, transport, proxy_args)
